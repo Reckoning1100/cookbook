@@ -55,6 +55,9 @@ h1{font-size:36px;font-weight:700;margin:0;letter-spacing:-.01em}
 .ph .init{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;font-weight:700;color:rgba(255,255,255,.92);font-family:ui-serif,"New York",Georgia,serif}
 .ph .fav{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center}
 .ph .fav svg{width:16px;height:16px}
+.ctags{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:4px;overflow:hidden}
+.ctags span.more{flex:none}
+.ctags span{height:20px;line-height:20px;padding:0 7px;border-radius:10px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .card .t{font-weight:650;margin-top:7px;line-height:1.25;font-size:16px}
 .card .m{font-size:13px;color:var(--mute);margin-top:2px}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 10px}
@@ -272,7 +275,7 @@ function renderHome(){
   $('demo').innerHTML=S.sample&&R.some(r=>r.sample)?'<div class="demo"><span>These are sample recipes to show how it works.</span><button id="clear">Remove samples</button></div>':'';
   const ql=q.toLowerCase();
   const rows=R.filter(r=>(cat==='all'||(cat==='fav'?r.fav:cat.startsWith('#')?tagsOf(r).some(t=>'#'+t.toLowerCase()===cat):r.cat===cat))&&(!ql||(r.name+' '+r.ingredients.join(' ')+' '+r.notes+' '+tagsOf(r).join(' ')).toLowerCase().includes(ql))).sort((a,b)=>(b.fav-a.fav)||a.name.localeCompare(b.name));
-  $('grid').innerHTML=rows.map(r=>{const c=catOf(r.cat),t=(+r.prep||0)+(+r.cook||0);return`<button class="card" data-id="${r.id}"><div class="ph" style="--tile:${c[2]}">${tileArt(r)}${r.fav?`<span class="fav">${heart(true)}</span>`:''}</div><div class="t">${esc(r.name)}</div><div class="m">${[c[1],mins(t)].filter(Boolean).join(' · ')}</div></button>`}).join('')
+  $('grid').innerHTML=rows.map(r=>{const c=catOf(r.cat),t=(+r.prep||0)+(+r.cook||0);return`<button class="card" data-id="${r.id}"><div class="ph" style="--tile:${c[2]}">${tileArt(r)}${r.fav?`<span class="fav">${heart(true)}</span>`:''}${tagsOf(r).length?`<div class="ctags">${tagsOf(r).slice(0,2).map(t=>`<span>#${esc(t)}</span>`).join('')}${tagsOf(r).length>2?`<span class="more">+${tagsOf(r).length-2}</span>`:''}</div>`:''}</div><div class="t">${esc(r.name)}</div><div class="m">${[c[1],mins(t)].filter(Boolean).join(' · ')}</div></button>`}).join('')
     ||`<div class="empty">${q?'No recipes match “'+esc(q)+'”.':cat==='fav'?'Tap the heart on a recipe to add it here.':'No recipes yet.<br>Tap + to add your first one.'}</div>`;
 }
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderHome()}};
