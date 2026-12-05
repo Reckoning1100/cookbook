@@ -37,6 +37,15 @@ h1{font-size:36px;font-weight:700;margin:0;letter-spacing:-.01em}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--fill);font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
 .cat.on{background:var(--ink);color:var(--bg)}
+.cat.tg{background:none;box-shadow:inset 0 0 0 1.5px var(--sep);color:var(--ink);font-weight:500}
+.cat.tg.on{background:var(--accent);box-shadow:none;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px;border-radius:14px;background:light-dark(#fbe7e2,#3a1a14);color:var(--accent);font-size:14px;font-weight:600}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px}
+.tagbox .tag button{color:inherit;font-size:16px;line-height:1;padding:0 0 0 2px;opacity:.7}
+.tagbox input{flex:1;min-width:120px;border:0;background:transparent;font:inherit;color:var(--ink);outline:0;min-height:32px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:-14px 16px 22px}
+.sugg button{height:28px;padding:0 11px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--sep);font-size:14px;color:var(--mute)}
 .demo{background:var(--group);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .demo span{flex:1}.demo button{flex:none;color:var(--accent);font-weight:600;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
@@ -166,6 +175,9 @@ input::placeholder,textarea::placeholder{color:var(--mute)}
       <div class="fld"><label for="f-prep">Prep time</label><input id="f-prep" inputmode="numeric" placeholder="minutes"></div>
       <div class="fld"><label for="f-cook">Cook time</label><input id="f-cook" inputmode="numeric" placeholder="minutes"></div>
     </div>
+    <p class="cap">Tags</p>
+    <div class="grp"><div class="tagbox" id="f-tags"><input id="f-tagin" placeholder="Add a tag, like quick or vegetarian" autocapitalize="off" enterkeyhint="done" maxlength="30"></div></div>
+    <div class="sugg" id="f-sugg"></div>
     <p class="cap">Ingredients</p>
     <div class="grp"><textarea id="f-ing" placeholder="One per line, e.g.&#10;2 cups flour&#10;1 1/2 tsp salt&#10;3 eggs"></textarea></div>
     <p class="foot">One ingredient per line. Start a line with the amount so it scales with servings. End a line with a colon to make a heading, like "Sauce:".</p>
@@ -211,11 +223,11 @@ const heart=(on,light)=>HEART.replace('FILL',on?'#ff4d5e':'none').replace('STROK
 
 /* ---------- data ---------- */
 function samples(){return[
- {name:'Buttermilk Pancakes',cat:'breakfast',servings:4,prep:10,cook:15,fav:true,ingredients:['2 cups all-purpose flour','2 tbsp sugar','2 tsp baking powder','1/2 tsp baking soda','1/2 tsp salt','2 cups buttermilk','2 eggs','3 tbsp melted butter'],steps:['Whisk the flour, sugar, baking powder, baking soda and salt in a large bowl.','In another bowl, whisk the buttermilk, eggs and melted butter.','Pour the wet ingredients into the dry and stir until just combined. Small lumps are fine.','Heat a lightly greased pan over medium heat.','Pour 1/4 cup of batter per pancake. Flip when bubbles form on top, about 2 minutes, then cook 1 to 2 minutes more.'],notes:'Let the batter rest 5 minutes for fluffier pancakes.'},
- {name:'Weeknight Chili',cat:'dinner',servings:6,prep:15,cook:45,ingredients:['1 lb ground beef','1 onion, diced','3 cloves garlic, minced','2 tbsp chili powder','1 tsp cumin','1 can (28 oz) crushed tomatoes','2 cans (15 oz) kidney beans, drained','1 cup beef broth','Salt and pepper to taste','Toppings:','Shredded cheddar','Sour cream','Sliced green onions'],steps:['Brown the beef in a large pot over medium-high heat. Drain the fat.','Add the onion and cook until soft, about 5 minutes. Stir in the garlic, chili powder and cumin for 1 minute.','Add the tomatoes, beans and broth. Bring to a simmer.','Cover and simmer for 30 minutes, stirring now and then.','Season with salt and pepper. Serve with the toppings.'],notes:'Even better the next day.'},
- {name:'Lemon Garlic Pasta',cat:'dinner',servings:2,prep:5,cook:15,ingredients:['8 oz spaghetti','3 tbsp olive oil','4 cloves garlic, sliced','1 lemon, zest and juice','1/2 cup grated parmesan','1/4 tsp red pepper flakes','Handful of chopped parsley'],steps:['Cook the spaghetti in salted water. Save 1/2 cup of the pasta water, then drain.','Warm the olive oil and garlic in a pan over low heat until the garlic is golden.','Add the pasta, lemon zest, lemon juice, red pepper flakes and a splash of pasta water. Toss.','Stir in the parmesan and parsley. Add more pasta water if it looks dry.']},
+ {name:'Buttermilk Pancakes',tags:['weekend','kid-friendly'],cat:'breakfast',servings:4,prep:10,cook:15,fav:true,ingredients:['2 cups all-purpose flour','2 tbsp sugar','2 tsp baking powder','1/2 tsp baking soda','1/2 tsp salt','2 cups buttermilk','2 eggs','3 tbsp melted butter'],steps:['Whisk the flour, sugar, baking powder, baking soda and salt in a large bowl.','In another bowl, whisk the buttermilk, eggs and melted butter.','Pour the wet ingredients into the dry and stir until just combined. Small lumps are fine.','Heat a lightly greased pan over medium heat.','Pour 1/4 cup of batter per pancake. Flip when bubbles form on top, about 2 minutes, then cook 1 to 2 minutes more.'],notes:'Let the batter rest 5 minutes for fluffier pancakes.'},
+ {name:'Weeknight Chili',tags:['make-ahead','freezer-friendly','comfort food'],cat:'dinner',servings:6,prep:15,cook:45,ingredients:['1 lb ground beef','1 onion, diced','3 cloves garlic, minced','2 tbsp chili powder','1 tsp cumin','1 can (28 oz) crushed tomatoes','2 cans (15 oz) kidney beans, drained','1 cup beef broth','Salt and pepper to taste','Toppings:','Shredded cheddar','Sour cream','Sliced green onions'],steps:['Brown the beef in a large pot over medium-high heat. Drain the fat.','Add the onion and cook until soft, about 5 minutes. Stir in the garlic, chili powder and cumin for 1 minute.','Add the tomatoes, beans and broth. Bring to a simmer.','Cover and simmer for 30 minutes, stirring now and then.','Season with salt and pepper. Serve with the toppings.'],notes:'Even better the next day.'},
+ {name:'Lemon Garlic Pasta',tags:['quick','vegetarian'],cat:'dinner',servings:2,prep:5,cook:15,ingredients:['8 oz spaghetti','3 tbsp olive oil','4 cloves garlic, sliced','1 lemon, zest and juice','1/2 cup grated parmesan','1/4 tsp red pepper flakes','Handful of chopped parsley'],steps:['Cook the spaghetti in salted water. Save 1/2 cup of the pasta water, then drain.','Warm the olive oil and garlic in a pan over low heat until the garlic is golden.','Add the pasta, lemon zest, lemon juice, red pepper flakes and a splash of pasta water. Toss.','Stir in the parmesan and parsley. Add more pasta water if it looks dry.']},
  {name:'Chocolate Chip Cookies',cat:'dessert',servings:24,prep:15,cook:12,fav:true,ingredients:['2 1/4 cups flour','1 tsp baking soda','1 tsp salt','1 cup butter, softened','3/4 cup sugar','3/4 cup brown sugar','2 eggs','2 tsp vanilla','2 cups chocolate chips'],steps:['Heat the oven to 375°F.','Mix the flour, baking soda and salt.','Beat the butter and both sugars until creamy. Beat in the eggs and vanilla.','Gradually mix in the flour, then stir in the chocolate chips.','Drop rounded tablespoons onto a baking sheet.','Bake 9 to 11 minutes until golden at the edges. Cool 2 minutes on the sheet.']},
- {name:'Greek Salad',cat:'lunch',servings:4,prep:15,cook:0,ingredients:['3 tomatoes, cut into wedges','1 cucumber, sliced','1/2 red onion, thinly sliced','1 green pepper, sliced','1/2 cup kalamata olives','4 oz feta','3 tbsp olive oil','1 tbsp red wine vinegar','1 tsp dried oregano'],steps:['Combine the tomatoes, cucumber, onion, pepper and olives in a bowl.','Whisk the olive oil, vinegar and oregano.','Pour over the salad, top with the feta and serve.']}
+ {name:'Greek Salad',tags:['quick','vegetarian','no-cook'],cat:'lunch',servings:4,prep:15,cook:0,ingredients:['3 tomatoes, cut into wedges','1 cucumber, sliced','1/2 red onion, thinly sliced','1 green pepper, sliced','1/2 cup kalamata olives','4 oz feta','3 tbsp olive oil','1 tbsp red wine vinegar','1 tsp dried oregano'],steps:['Combine the tomatoes, cucumber, onion, pepper and olives in a bowl.','Whisk the olive oil, vinegar and oregano.','Pour over the salad, top with the feta and serve.']}
 ].map(r=>({id:uid(),notes:'',source:'',photo:'',fav:false,...r,sample:true}))}
 let S;
 try{S=JSON.parse(localStorage.getItem('cookbook-v1'))}catch(e){}
@@ -246,17 +258,20 @@ function scaleLine(line,k){
 
 /* ---------- home ---------- */
 let cat='all',q='';
+const tagsOf=r=>Array.isArray(r.tags)?r.tags:[];
+const allTags=()=>{const m=new Map();for(const r of S.recipes)for(const t of tagsOf(r)){const k=t.toLowerCase();if(!m.has(k))m.set(k,{t,n:0});m.get(k).n++}return[...m.values()].sort((a,b)=>b.n-a.n||a.t.localeCompare(b.t)).map(x=>x.t)};
 const mins=m=>!m?'':m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'');
 function tileArt(r){const c=catOf(r.cat);return r.photo?`<img src="${esc(r.photo)}" alt="">`:`<div class="init">${esc((r.name||'?').trim()[0]||'?').toUpperCase()}</div>`}
 function renderHome(){
   const R=S.recipes;
   $('count').textContent=R.length?R.length+' recipe'+(R.length>1?'s':''):'Your recipes, all in one place';
   const list=[['all','All'],['fav','Favorites'],...CATS.filter(c=>R.some(r=>r.cat===c[0])).map(c=>[c[0],c[1]])];
-  if(!list.some(c=>c[0]===cat))cat='all';
-  $('cats').innerHTML=list.map(([k,l])=>`<button class="cat ${cat===k?'on':''}" data-c="${k}">${l}</button>`).join('');
+  if(!cat.startsWith('#')&&!list.some(c=>c[0]===cat))cat='all';
+  const TG=allTags();if(cat.startsWith('#')&&!TG.some(t=>'#'+t.toLowerCase()===cat))cat='all';
+  $('cats').innerHTML=list.map(([k,l])=>`<button class="cat ${cat===k?'on':''}" data-c="${k}">${l}</button>`).join('')+TG.map(t=>`<button class="cat tg ${cat==='#'+t.toLowerCase()?'on':''}" data-c="#${esc(t.toLowerCase())}">#${esc(t)}</button>`).join('');
   $('demo').innerHTML=S.sample&&R.some(r=>r.sample)?'<div class="demo"><span>These are sample recipes to show how it works.</span><button id="clear">Remove samples</button></div>':'';
   const ql=q.toLowerCase();
-  const rows=R.filter(r=>(cat==='all'||(cat==='fav'?r.fav:r.cat===cat))&&(!ql||(r.name+' '+r.ingredients.join(' ')+' '+r.notes).toLowerCase().includes(ql))).sort((a,b)=>(b.fav-a.fav)||a.name.localeCompare(b.name));
+  const rows=R.filter(r=>(cat==='all'||(cat==='fav'?r.fav:cat.startsWith('#')?tagsOf(r).some(t=>'#'+t.toLowerCase()===cat):r.cat===cat))&&(!ql||(r.name+' '+r.ingredients.join(' ')+' '+r.notes+' '+tagsOf(r).join(' ')).toLowerCase().includes(ql))).sort((a,b)=>(b.fav-a.fav)||a.name.localeCompare(b.name));
   $('grid').innerHTML=rows.map(r=>{const c=catOf(r.cat),t=(+r.prep||0)+(+r.cook||0);return`<button class="card" data-id="${r.id}"><div class="ph" style="--tile:${c[2]}">${tileArt(r)}${r.fav?`<span class="fav">${heart(true)}</span>`:''}</div><div class="t">${esc(r.name)}</div><div class="m">${[c[1],mins(t)].filter(Boolean).join(' · ')}</div></button>`}).join('')
     ||`<div class="empty">${q?'No recipes match “'+esc(q)+'”.':cat==='fav'?'Tap the heart on a recipe to add it here.':'No recipes yet.<br>Tap + to add your first one.'}</div>`;
 }
@@ -280,6 +295,7 @@ function renderRecipe(){
   <div class="rbody pad">
     <h2 class="serif">${esc(r.name)}</h2>
     <div class="meta"><span>${c[1]}</span>${r.prep?`<span>Prep <b>${mins(+r.prep)}</b></span>`:''}${r.cook?`<span>Cook <b>${mins(+r.cook)}</b></span>`:''}${base?`<span>Serves <b>${base}</b></span>`:''}</div>
+    ${tagsOf(r).length?`<div class="tags">${tagsOf(r).map(t=>`<button class="tag" data-tag="${esc(t.toLowerCase())}">#${esc(t)}</button>`).join('')}</div>`:''}
     <div class="sec"><h3 class="serif">Ingredients</h3>${base?`<div class="serv"><button id="sm" aria-label="Fewer servings">−</button><span>${serv} serving${serv>1?'s':''}</span><button id="sp" aria-label="More servings">+</button></div>`:''}</div>
     <ul class="ing">${r.ingredients.map((l,i)=>/:\s*$/.test(l)?`<li class="head">${esc(l.replace(/:\s*$/,''))}</li>`:`<li data-i="${i}" class="${checked.has(i)?'done':''}"><i></i><span>${scaleLine(l,base?serv/base:1)}</span></li>`).join('')||'<li style="color:var(--mute);cursor:default">No ingredients yet.</li>'}</ul>
     <div class="sec"><h3 class="serif">Steps</h3></div>
@@ -296,6 +312,7 @@ $('recipe').onclick=e=>{
   if(t.closest('#rfav')){cur.fav=!cur.fav;save();renderRecipe();return}
   if(t.closest('#sm')||t.closest('#sp')){const base=+cur.servings,now=Math.max(1,Math.round(base*servK)),n=Math.max(1,now+(t.closest('#sp')?1:-1));servK=n/base;renderRecipe();return}
   if(t.closest('#startcook'))return startCook();
+  const tg=t.closest('[data-tag]');if(tg){cat='#'+tg.dataset.tag;closeRecipe();return}
   const ing=t.closest('[data-i]');if(ing){const i=+ing.dataset.i;checked.has(i)?checked.delete(i):checked.add(i);ing.classList.toggle('done');return}
   const st=t.closest('[data-s]');if(st){const i=+st.dataset.s;doneSteps.has(i)?doneSteps.delete(i):doneSteps.add(i);st.classList.toggle('done')}
 };
@@ -321,7 +338,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('cook'
 
 /* ---------- editor ---------- */
 $('f-cat').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-let editing=null,photo='';
+let editing=null,photo='',ftags=[];
+function addTag(v){v=v.replace(/^#/,'').replace(/\s+/g,' ').trim().slice(0,30);if(v&&!ftags.some(t=>t.toLowerCase()===v.toLowerCase()))ftags.push(v);drawTags()}
+function drawTags(){
+  const box=$('f-tags'),inp=$('f-tagin');
+  box.querySelectorAll('.tag').forEach(x=>x.remove());
+  ftags.forEach((t,i)=>{const el=document.createElement('span');el.className='tag';el.innerHTML='#'+esc(t)+'<button type="button" data-rm="'+i+'" aria-label="Remove tag '+esc(t)+'">×</button>';box.insertBefore(el,inp)});
+  const have=new Set(ftags.map(t=>t.toLowerCase())),typed=inp.value.trim().toLowerCase();
+  const sug=allTags().filter(t=>!have.has(t.toLowerCase())&&(!typed||t.toLowerCase().includes(typed))).slice(0,12);
+  $('f-sugg').innerHTML=sug.map(t=>`<button type="button" data-add="${esc(t)}">+ ${esc(t)}</button>`).join('');
+}
+$('f-tagin').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag(e.target.value);e.target.value='';drawTags()}else if(e.key==='Backspace'&&!e.target.value&&ftags.length){ftags.pop();drawTags()}});
+$('f-tagin').addEventListener('input',e=>{if(e.target.value.includes(',')){e.target.value.split(',').slice(0,-1).forEach(addTag);e.target.value=e.target.value.split(',').pop();}drawTags()});
+$('f-tagin').addEventListener('blur',e=>{if(e.target.value.trim()){addTag(e.target.value);e.target.value='';drawTags()}});
+/* act on pointerdown so the tag box doesn't lose focus (and redraw) before the tap lands */
+$('f-tags').addEventListener('pointerdown',e=>{const x=e.target.closest('[data-rm]');if(x){e.preventDefault();ftags.splice(+x.dataset.rm,1);drawTags()}else if(e.target!==$('f-tagin')){e.preventDefault();$('f-tagin').focus()}});
+$('f-sugg').addEventListener('pointerdown',e=>{const x=e.target.closest('[data-add]');if(x){e.preventDefault();$('f-tagin').value='';addTag(x.dataset.add);drawTags()}});
 function showPhoto(){const c=catOf($('f-cat').value);$('f-ph').style.setProperty('--tile',c[2]);$('f-ph').innerHTML=photo?`<img src="${esc(photo)}" alt="">`:`<div class="init" style="font-size:40px">${esc(($('f-name').value.trim()[0]||'?').toUpperCase())}</div>`;$('f-nophoto').hidden=!photo;$('f-photo').previousSibling.textContent=photo?'Change photo':'Add photo'}
 function openEditor(id,pre){
   editing=id?S.recipes.find(r=>r.id===id):null;const r=editing||pre||null;
@@ -330,6 +362,7 @@ function openEditor(id,pre){
   $('f-serv').value=r&&r.servings?r.servings:'';$('f-prep').value=r&&r.prep?r.prep:'';$('f-cook').value=r&&r.cook?r.cook:'';
   $('f-ing').value=r?(r.ingredients||[]).join('\n'):'';$('f-steps').value=r?(r.steps||[]).join('\n'):'';$('f-notes').value=r&&r.notes||'';$('f-src').value=r&&r.source||'';
   photo=r&&r.photo||'';showPhoto();
+  ftags=[...tagsOf(r||{})];$('f-tagin').value='';drawTags();
   $('delgrp').hidden=!editing;$('del').classList.remove('arm');$('del').textContent='Delete Recipe';
   $('sheet').hidden=false;$('form').scrollTop=0;
 }
@@ -350,7 +383,8 @@ $('form').onsubmit=e=>{
   e.preventDefault();
   const name=$('f-name').value.trim();if(!name){$('f-name').focus();return}
   const n=id=>Math.max(0,parseInt($(id).value.replace(/\D/g,''))||0);
-  const d={name,cat:$('f-cat').value,servings:n('f-serv'),prep:n('f-prep'),cook:n('f-cook'),ingredients:lines($('f-ing').value),steps:lines($('f-steps').value),notes:$('f-notes').value.trim(),source:$('f-src').value.trim(),photo};
+  if($('f-tagin').value.trim()){addTag($('f-tagin').value);$('f-tagin').value=''}
+  const d={name,tags:ftags.slice(),cat:$('f-cat').value,servings:n('f-serv'),prep:n('f-prep'),cook:n('f-cook'),ingredients:lines($('f-ing').value),steps:lines($('f-steps').value),notes:$('f-notes').value.trim(),source:$('f-src').value.trim(),photo};
   let r=editing;const before=r?{...r}:null;
   if(r){Object.assign(r,d);delete r.sample}else{r={id:uid(),fav:false,...d};S.recipes.push(r)}
   if(!save()){if(before)Object.assign(r,before);else S.recipes.pop();return}
@@ -420,7 +454,7 @@ $('importfile').onchange=e=>{
       const name=str(x.name||x.title).trim();if(!name)continue;
       if(have.has(name.toLowerCase())){skipped++;continue}
       const catK=str(x.category||x.cat).toLowerCase(),c=CATS.find(k=>k[0]===catK||k[1].toLowerCase()===catK);
-      S.recipes.push({id:uid(),name,cat:c?c[0]:'other',servings:num(x.servings),prep:num(x.prep),cook:num(x.cook),ingredients:arr(x.ingredients),steps:arr(x.steps||x.instructions),notes:str(x.notes),source:str(x.source||x.url),photo:/^data:image\//.test(str(x.photo))?x.photo:'',fav:!!x.fav});
+      S.recipes.push({id:uid(),name,tags:[...new Set(arr(x.tags).map(t=>t.replace(/^#/,'').slice(0,30)))],cat:c?c[0]:'other',servings:num(x.servings),prep:num(x.prep),cook:num(x.cook),ingredients:arr(x.ingredients),steps:arr(x.steps||x.instructions),notes:str(x.notes),source:str(x.source||x.url),photo:/^data:image\//.test(str(x.photo))?x.photo:'',fav:!!x.fav});
       have.add(name.toLowerCase());added++;
     }
     if(!added&&!skipped){toast('No recipes found in that file');return}
