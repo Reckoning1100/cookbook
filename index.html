@@ -49,7 +49,9 @@ h1{font-size:36px;font-weight:700;margin:0;letter-spacing:-.01em}
 .demo{background:var(--group);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .demo span{flex:1}.demo button{flex:none;color:var(--accent);font-weight:600;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-.card{text-align:left;display:block;width:100%}
+.card{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%}
+.card .ph{width:100%}
+.card .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;position:relative;background:var(--tile,#e9e2d8)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .init{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;font-weight:700;color:rgba(255,255,255,.92);font-family:ui-serif,"New York",Georgia,serif}
